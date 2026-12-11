@@ -1,0 +1,94 @@
+Waiting for 2 clients...Waiting for 1 clients...done
+Running simulation...2010-01-01T00:00:00Z chronyd version 4.3 starting (+CMDMON +NTP +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +ASYNCDNS +NTS +SECHASH +IPV6 -DEBUG)
+2010-01-01T00:00:00Z Wrong owner of /run/chrony (UID != 0)
+2010-01-01T00:00:00Z Disabled command socket /run/chrony/chronyd.sock
+ntpd 4.2.8p18@1.4062-o Tue Oct 13 09:30:16 UTC 2026 (1): Starting
+ 1 Jan 01:00:00 ntpd[15725]: ntpd 4.2.8p18@1.4062-o Tue Oct 13 09:30:16 UTC 2026 (1): Starting
+Command line: /home/nam/Desktop/BA/ntp-4.2.8p18/ntpd/ntpd -n -c client_ntp.conf
+ 1 Jan 01:00:00 ntpd[15725]: Command line: /home/nam/Desktop/BA/ntp-4.2.8p18/ntpd/ntpd -n -c client_ntp.conf
+----------------------------------------------------
+ 1 Jan 01:00:00 ntpd[15725]: ----------------------------------------------------
+ntp-4 is maintained by Network Time Foundation,
+ 1 Jan 01:00:00 ntpd[15725]: ntp-4 is maintained by Network Time Foundation,
+Inc. (NTF), a non-profit 501(c)(3) public-benefit
+ 1 Jan 01:00:00 ntpd[15725]: Inc. (NTF), a non-profit 501(c)(3) public-benefit
+corporation.  Support and training for ntp-4 are
+ 1 Jan 01:00:00 ntpd[15725]: corporation.  Support and training for ntp-4 are
+available at https://www.nwtime.org/support
+ 1 Jan 01:00:00 ntpd[15725]: available at https://www.nwtime.org/support
+----------------------------------------------------
+ 1 Jan 01:00:00 ntpd[15725]: ----------------------------------------------------
+DEBUG behavior is enabled - a violation of any diagnostic assertion will cause ntpd to abort
+ 1 Jan 01:00:00 ntpd[15725]: DEBUG behavior is enabled - a violation of any diagnostic assertion will cause ntpd to abort
+OpenSSL version mismatch.Built against 30000160, you have 30500090
+
+ 1 Jan 01:00:00 ntpd[15725]: OpenSSL version mismatch.Built against 30000160, you have 30500090
+OpenSSL version mismatch.Built against 30000160, you have 30500090
+Cannot set RLIMIT_MEMLOCK: Operation not permitted
+ 1 Jan 01:00:00 ntpd[15725]: Cannot set RLIMIT_MEMLOCK: Operation not permitted
+proto: precision = 0.202 usec (-22)
+ 1 Jan 01:00:00 ntpd[15725]: proto: precision = 0.202 usec (-22)
+basedate set to 2026-10-01
+ 1 Jan 01:00:00 ntpd[15725]: basedate set to 2026-10-01
+gps base set to 2026-10-04 (week 2439)
+ 1 Jan 01:00:00 ntpd[15725]: gps base set to 2026-10-04 (week 2439)
+Listen and drop on 0 v4wildcard 0.0.0.0:123
+ 1 Jan 01:00:00 ntpd[15725]: Listen and drop on 0 v4wildcard 0.0.0.0:123
+Listen normally on 1 lo 127.0.0.1:123
+ 1 Jan 01:00:00 ntpd[15725]: Listen normally on 1 lo 127.0.0.1:123
+Listen normally on 2 eth0 192.168.123.2:123
+ 1 Jan 01:00:00 ntpd[15725]: Listen normally on 2 eth0 192.168.123.2:123
+unable to open routing socket (Invalid argument) - using polled interface update
+ 1 Jan 01:00:00 ntpd[15725]: unable to open routing socket (Invalid argument) - using polled interface update
+2010-01-01T00:00:00Z Could not open command socket on [::1]:323
+2010-01-01T00:00:00Z Could not open NTP socket on [::]:123
+2010-01-01T00:00:00Z Running with root privileges
+done
+
+ntpd exiting on signal 15 (Terminated)
+ 1 Jan 03:46:39 ntpd[15725]: ntpd exiting on signal 15 (Terminated)
+2010-01-01T02:46:39Z chronyd exiting
+
+---------------------- Node 1 ----------------------
+
+RMS offset:                            	4.086236e-11
+Maximum absolute offset:               	2.073648e-10
+Mean absolute offset:                  	2.859431e-11
+Mean offset:                           	-2.545246e-11
+RMS frequency:                         	0.000000e+00
+Maximum absolute frequency:            	0.000000e+00
+Mean absolute frequency:               	0.000000e+00
+Mean frequency:                        	0.000000e+00
+RMS raw frequency:                     	0.000000e+00
+Maximum absolute raw frequency:        	0.000000e+00
+Mean absolute raw frequency:           	0.000000e+00
+Mean raw frequency:                    	0.000000e+00
+RMS incoming packet delay:             	1.000000e-03
+Mean incoming packet interval:         	1.483862e+02
+Minimum incoming packet interval:      	6.400000e+01
+RMS outgoing packet delay:             	1.000000e-03
+Mean outgoing packet interval:         	1.483862e+02
+Minimum outgoing packet interval:      	6.400000e+01
+Mean wakeup interval:                  	1.492687e+02
+
+---------------------- Node 2 ----------------------
+
+RMS offset:                            	1.619078e-02
+Maximum absolute offset:               	1.000000e-01
+Mean absolute offset:                  	2.954916e-03
+Mean offset:                           	2.954493e-03
+RMS frequency:                         	7.070714e-05
+Maximum absolute frequency:            	5.000000e-04
+Mean absolute frequency:               	9.999097e-06
+Mean frequency:                        	-9.999023e-06
+RMS raw frequency:                     	0.000000e+00
+Maximum absolute raw frequency:        	0.000000e+00
+Mean absolute raw frequency:           	0.000000e+00
+Mean raw frequency:                    	0.000000e+00
+RMS incoming packet delay:             	1.000000e-03
+Mean incoming packet interval:         	1.483862e+02
+Minimum incoming packet interval:      	6.400000e+01
+RMS outgoing packet delay:             	1.000000e-03
+Mean outgoing packet interval:         	1.483862e+02
+Minimum outgoing packet interval:      	6.400000e+01
+Mean wakeup interval:                  	9.935426e-01

@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <sys/timex.h>
 #include <sys/time.h>
+#include <unistd.h>
 
 #define MAX_OFFSETS 100000
 
@@ -16,6 +17,7 @@ static double freqs[MAX_OFFSETS];
 static double constants[MAX_OFFSETS];    
 int offset_count = 0; 
 static int initialized = 0; 
+static int trace_replay = 0;
 // time_t start_time = 0;
 static struct timespec start_mono = {0, 0}; 
 
@@ -138,6 +140,8 @@ static void init_if_needed(void) {
     real_gettimeofday = dlsym(RTLD_NEXT, "gettimeofday");
     real_timespec_get = dlsym(RTLD_NEXT, "timespec_get");
 
+    const char *trace = getenv("SIMULATION_TRACE");
+    trace_replay = trace && strcmp(trace, "1") == 0;
 
     load_offsets();
 
@@ -182,7 +186,7 @@ int clock_gettime(clockid_t clk_id, struct timespec *tp) {
     init_if_needed();
 
     int ret = real_clock_gettime(clk_id, tp);
-    if (ret == 0){
+    if (ret == 0 && clk_id == CLOCK_REALTIME){
         double offset = get_offset();
         long offset_sec = (long)offset;
         long offset_nsec = (long)((offset - offset_sec) * 1e9);
@@ -207,19 +211,27 @@ Hook for adjtimex()
 
 Test with LD_PRELOAD=./libfaketime.so ./test_adjtimex
 */
-int adjtimex(struct timex *tx) {
+static void shift_timex_time(struct timex *tx, double offset) {
+    // tv_usec contains nanoseconds when STA_NANO is set
+    long scale = (tx->status & STA_NANO) ? 1000000000L : 1000000L;
+    time_t seconds = (time_t)offset;
+    long fraction = (long)((offset - seconds) * scale);
 
-    if (in_hook) return real_adjtimex(tx); // stop recursion
-    in_hook = 1;
-    init_if_needed();
+    tx->time.tv_sec += seconds;
+    tx->time.tv_usec += fraction;
+    if (tx->time.tv_usec >= scale) {
+        tx->time.tv_sec++;
+        tx->time.tv_usec -= scale;
+    } else if (tx->time.tv_usec < 0) {
+        tx->time.tv_sec--;
+        tx->time.tv_usec += scale;
+    }
+    tx->offset = (long)(offset * scale);
+}
 
-    int ret = real_adjtimex(tx);
+static void apply_simulated_timex(struct timex *tx) {
     double offset = get_offset();
-
-    if (tx->status & STA_NANO)
-        tx->offset = (long)(offset * 1e9);   // Nanosekunden
-    else
-        tx->offset = (long)(offset * 1e6);   // Mikrosekunden
+    shift_timex_time(tx, offset);
     
     double sim_max, sim_est, sim_freq, sim_const;
     get_errors(&sim_max, &sim_est, &sim_freq, &sim_const);
@@ -227,7 +239,28 @@ int adjtimex(struct timex *tx) {
     tx->esterror = (long)(sim_est * 1e6);
     tx->freq     = (long)sim_freq;      
     tx->constant = (long)sim_const;
-    
+
+    if (trace_replay) {
+        struct timespec now;
+        real_clock_gettime(CLOCK_MONOTONIC, &now);
+        double elapsed = (double)(now.tv_sec - start_mono.tv_sec)
+                       + (double)(now.tv_nsec - start_mono.tv_nsec) / 1e9;
+        fprintf(stderr,
+                "REPLAY pid=%ld elapsed_s=%.6f offset_s=%.9f maxerror_us=%ld\n",
+                (long)getpid(), elapsed, offset, tx->maxerror);
+    }
+}
+
+int adjtimex(struct timex *tx) {
+
+    if (in_hook) return real_adjtimex(tx); // stop recursion
+    in_hook = 1;
+    init_if_needed();
+
+    int ret = real_adjtimex(tx);
+    if (ret >= 0)
+        apply_simulated_timex(tx);
+
     in_hook = 0;
     return ret;
 
@@ -240,19 +273,8 @@ int ntp_adjtime(struct timex *tx) {
     init_if_needed();
 
     int ret = real_adjtimex(tx);
-    double offset = get_offset();
-
-    if (tx->status & STA_NANO)
-        tx->offset = (long)(offset * 1e9);   // Nanosekunden
-    else
-        tx->offset = (long)(offset * 1e6);   // Mikrosekunden
-    
-    double sim_max, sim_est, sim_freq, sim_const;
-    get_errors(&sim_max, &sim_est, &sim_freq, &sim_const);
-    tx->maxerror = (long)(sim_max * 1e6);
-    tx->esterror = (long)(sim_est * 1e6);
-    tx->freq     = (long)sim_freq;      
-    tx->constant = (long)sim_const;
+    if (ret >= 0)
+        apply_simulated_timex(tx);
     
     in_hook = 0;
     return ret;
